@@ -44,4 +44,14 @@ public class FileStorageService {
             throw new RuntimeException("Failed to store file.", e);
         }
     }
+
+    // Delete a saved image from the uploads folder (url looks like /uploads/abc.jpg)
+    public void deleteFile(String url) {
+        try {
+            String fileName = url.substring(url.lastIndexOf("/") + 1);
+            Files.deleteIfExists(rootLocation.resolve(fileName).normalize());
+        } catch (IOException e) {
+            // nothing to do: the file is already gone
+        }
+    }
 }
