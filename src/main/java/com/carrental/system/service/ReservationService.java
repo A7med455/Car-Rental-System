@@ -16,6 +16,8 @@ import java.util.List;
 public class ReservationService {
 
     @Autowired
+    private ActivityLogRepository activityLogRepository;
+    @Autowired
     private ReservationRepository reservationRepository;
     @Autowired
     private CustomerRepository customerRepository;
@@ -67,8 +69,17 @@ public class ReservationService {
             return "Error: Only pending reservations can be approved or rejected.";
         }
 
-        reservation.setStatus(status); // "APPROVED" or "REJECTED"
+        reservation.setStatus(status);
         reservationRepository.save(reservation);
+
+        // LOG THE ACTION (FR 34)
+        ActivityLog log = new ActivityLog();
+        log.setAction("Reservation " + status);
+        log.setTimestamp(LocalDateTime.now());
+        log.setDetails("Employee updated reservation ID " + reservationId + " to " + status);
+        // Since we don't have the logged-in employee ID yet, we leave employee as null for now.
+        activityLogRepository.save(log);
+
         return "Success: Reservation status updated to " + status;
     }
 
