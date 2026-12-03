@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "reservations")
@@ -23,6 +24,7 @@ public class Reservation {
     private Double fine;
     private Double refundAmount;
     private String branchLocation;
+    private LocalDateTime approvedAt; // used for the 24h payment window (FR 26, 27)
 
     // Associations: A reservation belongs to ONE customer and ONE vehicle
     @ManyToOne
