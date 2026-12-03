@@ -26,4 +26,5 @@ public class Vehicle {
     private int seats;
     private Double dailyRate;
     private String status; // AVAILABLE, RETIRED
+    private String imageUrl;
 }
