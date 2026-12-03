@@ -36,20 +36,44 @@ public class VehicleService {
         existingVehicle.setSeats(updatedVehicle.getSeats());
         existingVehicle.setDailyRate(updatedVehicle.getDailyRate());
         existingVehicle.setPlateNumber(updatedVehicle.getPlateNumber());
+        if (updatedVehicle.getStatus() != null) {
+            existingVehicle.setStatus(updatedVehicle.getStatus());
+        }
 
         return vehicleRepository.save(existingVehicle);
     }
 
     // 4. Employee can remove a vehicle (FR 13)
-    public void removeVehicle(Long id) {
-        vehicleRepository.deleteById(id);
+    public String removeVehicle(Long id) {
+        try {
+            vehicleRepository.deleteById(id);
+            return "Success: Vehicle removed.";
+        } catch (Exception e) {
+            return "Error: Cannot delete vehicle. It may have active or past reservations.";
+        }
     }
 
-    // 5. Update Vehicle Image
-    public void updateVehicleImage(Long id, String imageUrl) {
+    // 5. add  Vehicle Image
+    public void addImageToVehicle(Long id, String imageUrl) {
         Vehicle vehicle = vehicleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Vehicle not found"));
-        vehicle.setImageUrl(imageUrl);
+
+        if (vehicle.getImageUrls() == null) {
+            vehicle.setImageUrls(new java.util.ArrayList<>());
+        }
+        vehicle.getImageUrls().add(imageUrl);
         vehicleRepository.save(vehicle);
+    }
+
+    // 6. Remove one image from a vehicle (returns true if it was found)
+    public boolean removeImageFromVehicle(Long id, String imageUrl) {
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+
+        if (vehicle.getImageUrls() == null || !vehicle.getImageUrls().remove(imageUrl)) {
+            return false;
+        }
+        vehicleRepository.save(vehicle);
+        return true;
     }
 }
