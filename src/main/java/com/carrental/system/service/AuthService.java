@@ -1,12 +1,14 @@
 package com.carrental.system.service;
 
 import com.carrental.system.dto.LoginRequest;
+import com.carrental.system.dto.ProfileUpdateDto;
 import com.carrental.system.dto.RegisterRequest;
 import com.carrental.system.model.Customer;
 import com.carrental.system.model.Person;
 import com.carrental.system.model.Wallet;
 import com.carrental.system.repository.PersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -17,10 +19,23 @@ public class AuthService {
     @Autowired
     private PersonRepository personRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public String registerCustomer(RegisterRequest request) {
         // 1. Check if email exists
         if (personRepository.findByEmail(request.getEmail()).isPresent()) {
             return "Error: Email is already in use!";
+        }
+
+        // Check if phone number exists
+        if (personRepository.findByPhoneNumber(request.getPhoneNumber()).isPresent()) {
+            return "Error: Phone number is already in use!";
+        }
+
+        // National ID must be 14 digits (Egyptian national ID)
+        if (request.getNationalId() == null || !request.getNationalId().matches("\\d{14}")) {
+            return "Error: National ID must be exactly 14 digits.";
         }
 
         // 2. Check Eligibility (FR 23) - Age >= 21
@@ -39,15 +54,15 @@ public class AuthService {
         customer.setLastName(request.getLastName());
         customer.setEmail(request.getEmail());
 
-        // Note: In a real app, hash the password!
-        // We will add Spring Security hashing soon, for now, save as plain text for testing.
-        customer.setPasswordHash(request.getPassword());
+        // The password is saved hashed (BCrypt), never as plain text
+        customer.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
         customer.setPhoneNumber(request.getPhoneNumber());
         customer.setNationalId(request.getNationalId());
         customer.setDateOfBirth(request.getDateOfBirth());
         customer.setRole("CUSTOMER");
         customer.setStatus("ACTIVE");
+        customer.setRegistrationDate(LocalDate.now());
         customer.setDrivingLicenseNumber(request.getDrivingLicenseNumber());
         customer.setLicenseExpiryDate(request.getLicenseExpiryDate());
 
@@ -61,23 +76,80 @@ public class AuthService {
         return "Customer registered successfully!";
     }
 
-    public String login(LoginRequest request) {
+    public Person login(LoginRequest request) {
         Optional<Person> personOpt = personRepository.findByEmail(request.getEmail());
 
         if (personOpt.isEmpty()) {
-            return "Error: User not found.";
+            throw new RuntimeException("User not found.");
         }
 
         Person person = personOpt.get();
 
         if (person.getStatus().equals("BLOCKED") || person.getStatus().equals("DEACTIVATED")) {
-            return "Error: Account is blocked or deactivated.";
+            throw new RuntimeException("Account is blocked or deactivated.");
         }
 
-        if (!person.getPasswordHash().equals(request.getPassword())) {
-            return "Error: Invalid credentials.";
+        String stored = person.getPasswordHash();
+        if (stored.startsWith("$2")) {
+            // already a BCrypt hash
+            if (!passwordEncoder.matches(request.getPassword(), stored)) {
+                throw new RuntimeException("Invalid credentials.");
+            }
+        } else {
+            // old account with a plain-text password: check it, then upgrade it to a hash
+            if (!stored.equals(request.getPassword())) {
+                throw new RuntimeException("Invalid credentials.");
+            }
+            person.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+            personRepository.save(person);
         }
 
-        return "Login successful! Role: " + person.getRole();
+        return person;
+    }
+
+    public Person updateProfile(Long id, ProfileUpdateDto dto) {
+        Person person = personRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        person.setFirstName(dto.getFirstName());
+        person.setLastName(dto.getLastName());
+        person.setPhoneNumber(dto.getPhoneNumber());
+        return personRepository.save(person);
+    }
+
+    // FR 3: change password (needs the current password)
+    public String changePassword(Long id, String currentPassword, String newPassword) {
+        Person person = personRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        String stored = person.getPasswordHash();
+
+        boolean correct;
+        if (stored.startsWith("$2")) {
+            correct = passwordEncoder.matches(currentPassword, stored);
+        } else {
+            correct = stored.equals(currentPassword); // old plain-text account
+        }
+        if (!correct) {
+            return "Error: Current password is wrong.";
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            return "Error: New password must be at least 6 characters.";
+        }
+
+        person.setPasswordHash(passwordEncoder.encode(newPassword));
+        personRepository.save(person);
+        return "Success: Password changed.";
+    }
+
+    // FR 3: update driving license details (customers only)
+    public String updateLicense(Long id, String licenseNumber, LocalDate expiryDate) {
+        Person person = personRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
+        if (!(person instanceof Customer customer)) {
+            return "Error: Only customers have a driving license.";
+        }
+        if (expiryDate.isBefore(LocalDate.now())) {
+            return "Error: Your driving license is expired.";
+        }
+        customer.setDrivingLicenseNumber(licenseNumber);
+        customer.setLicenseExpiryDate(expiryDate);
+        personRepository.save(customer);
+        return "Success: License details updated.";
     }
 }
