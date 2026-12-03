@@ -20,10 +20,10 @@ public class Customer extends Person {
 
     // Composition: Customer owns the Wallet and SavedCard
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "wallet_id", referencedColumnName = "id")
+    @JoinColumn(name = "wallet_id", referencedColumnName = "walletId")
     private Wallet wallet;
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "saved_card_id", referencedColumnName = "id")
+    @JoinColumn(name = "saved_card_id", referencedColumnName = "cardId")
     private SavedCard savedCard;
 }
