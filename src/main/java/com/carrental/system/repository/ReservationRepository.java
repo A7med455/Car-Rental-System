@@ -14,9 +14,9 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     // This query checks for overlapping dates for a specific vehicle
-    // It ignores REJECTED and EXPIRED reservations because those cars are free
+    // It ignores REJECTED, EXPIRED and CANCELLED reservations because those cars are free
     @Query("SELECT r FROM Reservation r WHERE r.vehicle = :vehicle " +
-            "AND r.status NOT IN ('REJECTED', 'EXPIRED') " +
+            "AND r.status NOT IN ('REJECTED', 'EXPIRED', 'CANCELLED') " +
             "AND (r.startDate <= :endDate AND r.endDate >= :startDate)")
     List<Reservation> findOverlappingReservations(
             @Param("vehicle") Vehicle vehicle,
