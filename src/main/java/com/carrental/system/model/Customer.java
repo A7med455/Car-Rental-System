@@ -17,6 +17,7 @@ public class Customer extends Person {
 
     private String drivingLicenseNumber;
     private LocalDate licenseExpiryDate;
+    private Double rating; // 1-5, given by employees (FR 10). null = not rated yet
 
     // Composition: Customer owns the Wallet and SavedCard
     @OneToOne(cascade = CascadeType.ALL)
