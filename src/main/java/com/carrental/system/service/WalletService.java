@@ -1,5 +1,6 @@
 package com.carrental.system.service;
 
+import com.carrental.system.dto.SaveCardRequest;
 import com.carrental.system.dto.TopUpRequest;
 import com.carrental.system.model.*;
 import com.carrental.system.repository.*;
@@ -20,26 +21,52 @@ public class WalletService {
     @Autowired
     private WalletTransactionRepository transactionRepository;
 
+    @Autowired
+    private SavedCardRepository savedCardRepository;
+
+    // Save a card to the customer's profile
+    @Transactional
+    public String saveCard(Long customerId, SaveCardRequest request) {
+        Customer customer = customerRepository.findById(customerId).orElseThrow();
+
+        if (request.getCardNumber().length() != 16 || request.getCvv().length() != 3) {
+            return "Error: Invalid card details.";
+        }
+
+        SavedCard card = new SavedCard();
+        card.setCardToken("TOKEN-" + System.currentTimeMillis());
+        card.setLast4Digits(request.getCardNumber().substring(12));
+        // We can parse expiryDate here if needed, but keeping it simple
+        savedCardRepository.save(card);
+
+        customer.setSavedCard(card);
+        customerRepository.save(customer);
+
+        return "Card saved successfully!";
+    }
+
     @Transactional
     public String topUpWallet(Long customerId, TopUpRequest request) {
         Customer customer = customerRepository.findById(customerId).orElseThrow();
         Wallet wallet = customer.getWallet();
 
-        // 1. Fake Gateway Validation (FR 25)
-        if (request.getCardNumber().length() != 16 || request.getCvv().length() != 3) {
-            return "Error: Invalid card details.";
+        // If they have a saved card, we don't need to validate the card details again
+        if (customer.getSavedCard() == null) {
+            if (request.getCardNumber().length() != 16 || request.getCvv().length() != 3) {
+                return "Error: Invalid card details. Please save a card first.";
+            }
         }
 
-        // 2. Add funds to wallet
+        // Add funds
         wallet.setBalance(wallet.getBalance() + request.getAmount());
         walletRepository.save(wallet);
 
-        // 3. Record the transaction (FR 30)
+        // Record transaction
         WalletTransaction tx = new WalletTransaction();
         tx.setType("TOP_UP");
         tx.setAmount(request.getAmount());
         tx.setDate(LocalDateTime.now());
-        tx.setReference("TXN-" + System.currentTimeMillis()); // Fake ref
+        tx.setReference("TXN-" + System.currentTimeMillis());
         tx.setStatus("SUCCESS");
         tx.setWallet(wallet);
         transactionRepository.save(tx);
