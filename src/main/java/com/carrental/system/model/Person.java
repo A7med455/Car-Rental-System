@@ -26,12 +26,14 @@ public abstract class Person {
     @Column(nullable = false)
     private String passwordHash;
 
+    @Column(unique = true)
     private String phoneNumber;
 
     @Column(unique = true)
     private String nationalId;
 
     private LocalDate dateOfBirth;
+    private LocalDate registrationDate; // set when a customer registers (FR 32)
 
     private String role; // CUSTOMER, EMPLOYEE, ADMIN
     private String status; // ACTIVE, BLOCKED, DEACTIVATED
