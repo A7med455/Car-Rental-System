@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Car Details')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('customer','home')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<p><a class="btn gray small" th:href="@{/customer/home}">← Home</a></p>
+<br>
+<h1 th:text="${vehicle.brand + ' ' + vehicle.model}">Toyota Corolla</h1>
+
+<div class="details">
+    <div>
+        <!-- Photo slider: the arrows show the previous / next image -->
+        <div class="slider" id="slider">
+            <img th:each="url, i : ${vehicle.imageUrls}" th:src="@{${url}}" th:classappend="${i.first} ? 'active'" alt="car photo">
+            <span th:if="${vehicle.imageUrls == null or vehicle.imageUrls.isEmpty()}">No Images</span>
+            <button type="button" class="prev" id="prevBtn" th:if="${vehicle.imageUrls != null and vehicle.imageUrls.size() > 1}">◀</button>
+            <button type="button" class="next" id="nextBtn" th:if="${vehicle.imageUrls != null and vehicle.imageUrls.size() > 1}">▶</button>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <h2>Vehicle Info</h2>
+            <ul class="specs">
+                <li><span>Brand</span><strong th:text="${vehicle.brand}">Toyota</strong></li>
+                <li><span>Model</span><strong th:text="${vehicle.model}">Corolla</strong></li>
+                <li><span>Year</span><strong th:text="${vehicle.year}">2023</strong></li>
+                <li><span>Type</span><strong th:text="${vehicle.type}">Sedan</strong></li>
+                <li><span>Color</span><strong th:text="${vehicle.color}">White</strong></li>
+                <li><span>Seats</span><strong th:text="${vehicle.seats}">5</strong></li>
+                <li><span>Availability</span><strong><span class="badge" th:classappend="${vehicle.status}" th:text="${vehicle.status}">AVAILABLE</span></strong></li>
+                <li><span>Price</span><strong class="price">$<span th:text="${vehicle.dailyRate}">50</span> <small>/ day</small></strong></li>
+            </ul>
+
+            <h2>Reserve this car</h2>
+            <form th:action="@{/customer/reserve}" method="post">
+                <input type="hidden" name="vehicleId" th:value="${vehicle.vehicleId}">
+                <div class="row">
+                    <div><label>Start Date</label><input type="date" name="startDate" th:min="${today}" required></div>
+                    <div><label>End Date</label><input type="date" name="endDate" th:min="${today}" required></div>
+                </div>
+                <button class="btn full" type="submit">Reserve</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // simple slider: show image number "current", hide the others
+    var images = document.querySelectorAll('#slider img');
+    var current = 0;
+    function show(n) {
+        images[current].classList.remove('active');
+        current = (n + images.length) % images.length;
+        images[current].classList.add('active');
+    }
+    if (document.getElementById('prevBtn')) {
+        document.getElementById('prevBtn').onclick = function () { show(current - 1); };
+        document.getElementById('nextBtn').onclick = function () { show(current + 1); };
+    }
+</script>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

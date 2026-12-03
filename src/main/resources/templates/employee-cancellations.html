@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cancellations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','cancellations')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Cancellation Requests</h1>
+<p class="sub">Check the numbers, then confirm after the vehicle is returned at the branch. The refund goes to the customer wallet.</p>
+<p class="empty" th:if="${requests.isEmpty()}">No cancellation requests right now.</p>
+<div class="card" th:each="row : ${requests}">
+    <h2 th:text="'Reservation #' + ${row.r.reservationId} + ' - ' + ${row.r.vehicle.brand} + ' ' + ${row.r.vehicle.model}">Reservation</h2>
+    <ul class="specs">
+        <li><span>Customer</span><strong th:text="${row.r.customer.firstName + ' ' + row.r.customer.lastName}">Name</strong></li>
+        <li><span>Rental period</span><strong th:text="${row.r.startDate + ' → ' + row.r.endDate}">dates</strong></li>
+        <li><span>Total paid</span><strong>$<span th:text="${row.r.totalCost}">0</span></strong></li>
+        <li><span>Days used</span><strong th:text="${row.p.daysUsed}">0</strong></li>
+        <li><span>Unused days</span><strong th:text="${row.p.unusedDays}">0</strong></li>
+        <li><span>Fine (20% of unused cost)</span><strong class="bad">$<span th:text="${#numbers.formatDecimal(row.p.fine, 1, 2)}">0</span></strong></li>
+        <li><span>Refund to wallet</span><strong class="ok">$<span th:text="${#numbers.formatDecimal(row.p.refund, 1, 2)}">0</span></strong></li>
+    </ul>
+    <form class="inline" th:action="@{/employee/cancellations/{id}(id=${row.r.reservationId})}" method="post" data-confirm="Confirm cancellation and refund the customer?">
+        <button class="btn green" type="submit">Confirm &amp; Refund</button>
+    </form>
+    <form class="inline" th:action="@{/employee/cancellations/{id}/decline(id=${row.r.reservationId})}" method="post" data-confirm="Decline this request?">
+        <button class="btn red" type="submit">Decline</button>
+    </form>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

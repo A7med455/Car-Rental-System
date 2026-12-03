@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Browse Cars')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('customer','home')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Welcome back, <span th:text="${session.user.firstName}">Name</span>! 👋</h1>
+<p class="sub">Find your perfect ride for your next adventure.</p>
+
+<!-- Search bar: sends ?q=... to /customer/home -->
+<form class="search" th:action="@{/customer/home}" method="get">
+    <input type="text" name="q" th:value="${q}" placeholder="Search by brand, model, type, color or year">
+    <button class="btn" type="submit">Search</button>
+</form>
+
+<p class="empty" th:if="${vehicles.isEmpty()}">No cars found.</p>
+
+<div class="grid">
+    <!-- th:each repeats this card for every vehicle -->
+    <div class="car" th:each="v : ${vehicles}">
+        <div class="photo">
+            <img th:if="${v.imageUrls != null and !v.imageUrls.isEmpty()}" th:src="@{${v.imageUrls[0]}}" alt="car">
+            <span th:if="${v.imageUrls == null or v.imageUrls.isEmpty()}">No Image</span>
+        </div>
+        <div class="info">
+            <h3 th:text="${v.brand + ' ' + v.model}">Toyota Corolla</h3>
+            <div class="meta">
+                <span th:text="'📅 ' + ${v.year}">2023</span>
+                <span th:text="'💺 ' + ${v.seats} + ' Seats'">5 Seats</span>
+            </div>
+            <div class="bottom">
+                <span class="price">$<span th:text="${v.dailyRate}">50</span> <small>/ day</small></span>
+                <a class="btn" th:href="@{/customer/vehicles/{id}(id=${v.vehicleId})}">View Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

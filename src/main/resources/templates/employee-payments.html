@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payments')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','payments')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Customer Payments</h1>
+<p class="empty" th:if="${payments.isEmpty()}">No transactions yet.</p>
+<div class="table-wrap" th:if="${!payments.isEmpty()}">
+<table>
+    <tr><th>Date</th><th>Customer</th><th>Type</th><th>Amount</th><th>Reference</th><th>Status</th></tr>
+    <tr th:each="p : ${payments}">
+        <td th:text="${#temporals.format(p.date, 'yyyy-MM-dd HH:mm')}">date</td>
+        <td th:text="${p.customer}">Customer</td>
+        <td th:text="${p.type}">PAYMENT</td>
+        <td>$<span th:text="${p.amount}">0</span></td>
+        <td th:text="${p.reference}">ref</td>
+        <td th:text="${p.status}">SUCCESS</td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

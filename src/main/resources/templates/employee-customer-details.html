@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Details')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','customers')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<p><a class="btn gray small" th:href="@{/employee/customers}">← Customers</a></p><br>
+<h1 th:text="${customer.firstName + ' ' + customer.lastName}">Customer</h1>
+<div class="card narrow">
+    <h2>Account Details</h2>
+    <ul class="specs">
+        <li><span>Email</span><strong th:text="${customer.email}">email</strong></li>
+        <li><span>Phone</span><strong th:text="${customer.phoneNumber}">phone</strong></li>
+        <li><span>National ID</span><strong th:text="${customer.nationalId}">id</strong></li>
+        <li><span>Date of birth</span><strong th:text="${customer.dateOfBirth}">dob</strong></li>
+        <li><span>Driving license</span><strong th:text="${customer.drivingLicenseNumber}">123</strong></li>
+        <li><span>License expiry</span><strong th:text="${customer.licenseExpiryDate}">date</strong></li>
+        <li><span>Registered on</span><strong th:text="${customer.registrationDate != null} ? ${customer.registrationDate} : '-'">date</strong></li>
+        <li><span>Rating</span><strong th:text="${customer.rating != null} ? ${customer.rating} + ' / 5' : 'Not rated'">Not rated</strong></li>
+        <li><span>Status</span><span class="badge" th:classappend="${customer.status}" th:text="${customer.status}">ACTIVE</span></li>
+    </ul>
+</div>
+<div class="card narrow">
+    <h2>Rate this customer</h2>
+    <form class="row" th:action="@{/employee/customers/{id}/rating(id=${customer.id})}" method="post">
+        <select name="rating">
+            <option th:each="n : ${{1,2,3,4,5}}" th:value="${n}" th:text="${n} + ' / 5'" th:selected="${customer.rating != null and customer.rating == n}">5</option>
+        </select>
+        <button class="btn" type="submit" style="flex:0 0 120px;height:44px">Save</button>
+    </form>
+</div>
+<h2>Rental History</h2>
+<p class="empty" th:if="${reservations.isEmpty()}">No reservations yet.</p>
+<div class="table-wrap" th:if="${!reservations.isEmpty()}">
+<table>
+    <tr><th>#</th><th>Car</th><th>From</th><th>To</th><th>Cost</th><th>Status</th></tr>
+    <tr th:each="r : ${reservations}">
+        <td th:text="${r.reservationId}">1</td>
+        <td th:text="${r.vehicle.brand + ' ' + r.vehicle.model}">Car</td>
+        <td th:text="${r.startDate}">start</td>
+        <td th:text="${r.endDate}">end</td>
+        <td>$<span th:text="${r.totalCost}">0</span></td>
+        <td><span class="badge" th:classappend="${r.status}" th:text="${r.status}">PENDING</span></td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Employee')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('admin','users')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Edit Employee</h1>
+<div class="card narrow">
+    <form th:action="@{/admin/users/employee/{id}/edit(id=${employee.id})}" method="post">
+        <label>First Name</label><input name="firstName" th:value="${employee.firstName}" required>
+        <label>Last Name</label><input name="lastName" th:value="${employee.lastName}" required>
+        <label>Email (Cannot be changed)</label><input th:value="${employee.email}" readonly>
+        <label>Phone Number</label><input name="phoneNumber" th:value="${employee.phoneNumber}">
+        <label>New Password (leave empty to keep the old one)</label><input type="password" name="newPassword">
+        <button class="btn full" type="submit">Save Changes</button>
+    </form>
+    <br><a class="btn gray full" style="text-align:center" th:href="@{/admin/users}">Back</a>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

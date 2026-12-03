@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Activity Logs')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('admin','logs')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Employee Activity Logs</h1>
+<p class="empty" th:if="${logs.isEmpty()}">No activity yet.</p>
+<div class="table-wrap" th:if="${!logs.isEmpty()}">
+<table>
+    <tr><th>Time</th><th>Employee</th><th>Action</th><th>Details</th></tr>
+    <tr th:each="l : ${logs}">
+        <td th:text="${#temporals.format(l.timestamp, 'yyyy-MM-dd HH:mm')}">time</td>
+        <td th:text="${l.employee != null} ? ${l.employee.firstName + ' ' + l.employee.lastName} : 'System'">Employee</td>
+        <td th:text="${l.action}">action</td>
+        <td th:text="${l.details}">details</td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('admin','reports')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Business Reports</h1>
+<p class="sub">Generated on <span th:text="${report.generatedOn}">date</span>
+    <button class="btn small noprint" type="button" onclick="window.print()" style="margin-left:12px">🖨️ Print / Save as PDF</button></p>
+
+<div class="stats">
+    <div class="stat"><p>Net Profit</p><strong class="ok">$<span th:text="${#numbers.formatDecimal(report.netProfit, 1, 2)}">0</span></strong></div>
+    <div class="stat"><p>Payments Received</p><strong style="color:#3b82f6">$<span th:text="${#numbers.formatDecimal(report.totalPayments, 1, 2)}">0</span></strong></div>
+    <div class="stat"><p>Refunds Paid</p><strong class="bad">$<span th:text="${#numbers.formatDecimal(report.totalRefunds, 1, 2)}">0</span></strong></div>
+    <div class="stat"><p>Total Reservations</p><strong th:text="${report.totalReservations}">0</strong></div>
+    <div class="stat"><p>Total Customers</p><strong th:text="${report.totalCustomers}">0</strong></div>
+    <div class="stat"><p>Total Employees</p><strong th:text="${report.totalEmployees}">0</strong></div>
+    <div class="stat"><p>Total Vehicles</p><strong th:text="${report.totalVehicles}">0</strong></div>
+</div>
+<p class="sub" style="margin-top:8px">Net profit = reservation payments minus refunds (wallet top-ups are not income).</p>
+
+<h2>Reservations by Status</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Status</th><th>Count</th></tr>
+    <tr th:each="e : ${report.statusCounts}">
+        <td><span class="badge" th:classappend="${e.key}" th:text="${e.key}">STATUS</span></td>
+        <td th:text="${e.value}">0</td>
+    </tr>
+</table>
+</div>
+
+<h2>Vehicle Utilization (last 30 days)</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Vehicle</th><th>Plate</th><th>Rented days</th><th>Utilization</th><th>Bookings</th><th>Booked value</th></tr>
+    <tr th:each="v : ${report.vehicleRows}">
+        <td th:text="${v.name}">Car</td>
+        <td th:text="${v.plate}">ABC</td>
+        <td th:text="${v.rentedDays}">0</td>
+        <td><span th:text="${#numbers.formatDecimal(v.utilization, 1, 1)}">0</span>%</td>
+        <td th:text="${v.bookings}">0</td>
+        <td>$<span th:text="${#numbers.formatDecimal(v.bookedValue, 1, 2)}">0</span></td>
+    </tr>
+</table>
+</div>
+
+<h2>Employee Performance</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Employee</th><th>Status</th><th>Total actions</th><th>Approved</th><th>Rejected</th><th>Cancellations confirmed</th><th>Vehicle changes</th></tr>
+    <tr th:each="e : ${report.employeeRows}">
+        <td th:text="${e.name}">Name</td>
+        <td><span class="badge" th:classappend="${e.status}" th:text="${e.status}">ACTIVE</span></td>
+        <td th:text="${e.total}">0</td>
+        <td th:text="${e.approved}">0</td>
+        <td th:text="${e.rejected}">0</td>
+        <td th:text="${e.cancellations}">0</td>
+        <td th:text="${e.vehicleChanges}">0</td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

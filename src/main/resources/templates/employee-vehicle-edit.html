@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Vehicle')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','vehicles')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Edit Vehicle</h1>
+<!-- Photos card: each photo has its own small form (forms can't be nested inside the edit form below) -->
+<div class="card narrow">
+    <h2>Current Photos</h2>
+    <p class="empty" th:if="${vehicle.imageUrls == null or vehicle.imageUrls.isEmpty()}">No photos yet.</p>
+    <div class="thumbs">
+        <form th:each="url : ${vehicle.imageUrls}" th:action="@{/employee/vehicles/{id}/images/delete(id=${vehicle.vehicleId})}" method="post" data-confirm="Remove this photo?">
+            <img th:src="@{${url}}" alt="photo"><br>
+            <input type="hidden" name="url" th:value="${url}">
+            <button class="btn red small" type="submit" style="margin-top:6px">Remove</button>
+        </form>
+    </div>
+</div>
+
+<div class="card narrow">
+    <form th:action="@{/employee/vehicles/{id}/edit(id=${vehicle.vehicleId})}" method="post" enctype="multipart/form-data">
+        <label>Plate Number</label><input name="plateNumber" th:value="${vehicle.plateNumber}" required>
+        <div class="row">
+            <div><label>Brand</label><input name="brand" th:value="${vehicle.brand}" required></div>
+            <div><label>Model</label><input name="model" th:value="${vehicle.model}" required></div>
+        </div>
+        <div class="row">
+            <div><label>Year</label><input type="number" name="year" th:value="${vehicle.year}" required></div>
+            <div><label>Type</label><input name="type" th:value="${vehicle.type}" required></div>
+        </div>
+        <div class="row">
+            <div><label>Color</label><input name="color" th:value="${vehicle.color}" required></div>
+            <div><label>Seats</label><input type="number" name="seats" th:value="${vehicle.seats}" required></div>
+        </div>
+        <label>Daily Rate ($)</label><input type="number" name="dailyRate" step="0.01" th:value="${vehicle.dailyRate}" required>
+        <label>Status</label>
+        <select name="status">
+            <option th:each="s : ${{'AVAILABLE','MAINTENANCE','UNAVAILABLE'}}" th:value="${s}" th:text="${s}" th:selected="${s == vehicle.status}">AVAILABLE</option>
+        </select>
+
+        <label>Add More Photos</label>
+        <input type="file" name="images" accept="image/*" multiple>
+
+        <button class="btn full" type="submit">Save Changes</button>
+    </form>
+    <br><a class="btn gray full" style="text-align:center" th:href="@{/employee/vehicles}">Back</a>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receipt')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('customer','wallet')}"></aside>
+<main class="content">
+<p class="noprint"><a class="btn gray small" th:href="@{/customer/wallet}">← Wallet</a></p><br>
+<div class="card narrow">
+    <h1>🚗 Car Rental</h1>
+    <h2>Payment Receipt</h2>
+    <ul class="specs">
+        <li><span>Receipt for</span><strong th:text="${customer.firstName + ' ' + customer.lastName}">Name</strong></li>
+        <li><span>Reference</span><strong th:text="${tx.reference}">TXN-1</strong></li>
+        <li><span>Type</span><strong th:text="${tx.type}">TOP_UP</strong></li>
+        <li><span>Date</span><strong th:text="${#temporals.format(tx.date, 'yyyy-MM-dd HH:mm')}">date</strong></li>
+        <li><span>Amount</span><strong class="price">$<span th:text="${#numbers.formatDecimal(tx.amount, 1, 2)}">0</span></strong></li>
+        <li><span>Status</span><strong class="ok" th:text="${tx.status}">SUCCESS</strong></li>
+    </ul>
+    <button class="btn full noprint" type="button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

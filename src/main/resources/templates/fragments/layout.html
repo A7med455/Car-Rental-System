@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Page <head>: used like  th:replace="~{fragments/layout :: head('Title')}" -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Car Rental'">Car Rental</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<!-- Top bar with the avatar menu. session.user is the person saved at login -->
+<header class="topbar" th:fragment="topbar">
+    <span class="logo"><button class="menu-btn" id="openBtn" type="button">☰</button> 🚗 Car Rental</span>
+    <button class="avatar" id="avatarBtn" type="button"
+            th:text="${#strings.toUpperCase(#strings.substring(session.user.firstName,0,1) + #strings.substring(session.user.lastName,0,1))}">AB</button>
+    <div class="menu" id="userMenu">
+        <div class="who">
+            <strong th:text="${session.user.firstName + ' ' + session.user.lastName}">Name</strong><br>
+            <small th:text="${session.user.role}">ROLE</small>
+        </div>
+        <a th:href="@{'/' + ${#strings.toLowerCase(session.user.role)} + '/profile'}">👤 My Profile</a>
+        <a class="logout" th:href="@{/logout}">🚪 Logout</a>
+    </div>
+</header>
+
+<!-- Sidebar: role = customer / employee / admin, active = which link is highlighted -->
+<aside class="sidebar" id="sidebar" th:fragment="sidebar(role, active)">
+    <button class="toggle" id="toggleBtn" type="button">◀</button>
+
+    <th:block th:if="${role == 'customer'}">
+        <a th:href="@{/customer/home}" th:classappend="${active == 'home'} ? 'active'">🚙 Browse Cars</a>
+        <a th:href="@{/customer/reservations}" th:classappend="${active == 'reservations'} ? 'active'">📅 My Reservations</a>
+        <a th:href="@{/customer/wallet}" th:classappend="${active == 'wallet'} ? 'active'">💳 My Wallet</a>
+    </th:block>
+
+    <th:block th:if="${role == 'employee'}">
+        <a th:href="@{/employee/reservations}" th:classappend="${active == 'reservations'} ? 'active'">📋 Reservation Requests</a>
+        <a th:href="@{/employee/cancellations}" th:classappend="${active == 'cancellations'} ? 'active'">❌ Cancellations</a>
+        <a th:href="@{/employee/records}" th:classappend="${active == 'records'} ? 'active'">🗂️ All Reservations</a>
+        <a th:href="@{/employee/customers}" th:classappend="${active == 'customers'} ? 'active'">🧑 Customers</a>
+        <a th:href="@{/employee/payments}" th:classappend="${active == 'payments'} ? 'active'">💵 Payments</a>
+        <a th:href="@{/employee/vehicles}" th:classappend="${active == 'vehicles'} ? 'active'">🚐 Vehicles</a>
+    </th:block>
+
+    <th:block th:if="${role == 'admin'}">
+        <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">📊 Reports</a>
+        <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">👥 Manage Users</a>
+        <a th:href="@{/admin/logs}" th:classappend="${active == 'logs'} ? 'active'">🗒️ Activity Logs</a>
+    </th:block>
+</aside>
+
+<!-- Green/red message. "msg" comes from the controller (flash attribute) -->
+<div th:fragment="flash">
+    <div th:if="${msg}" class="alert" th:classappend="${#strings.startsWith(msg, 'Error')} ? 'error' : 'success'" th:text="${msg}"></div>
+</div>
+
+<!-- Small script: avatar menu, sidebar collapse, "are you sure?" on forms with data-confirm -->
+<script th:fragment="scripts">
+    document.getElementById('avatarBtn').onclick = function () {
+        document.getElementById('userMenu').classList.toggle('open');
+    };
+    document.getElementById('toggleBtn').onclick = function () {
+        document.getElementById('sidebar').classList.add('collapsed');
+        document.getElementById('openBtn').style.display = 'inline-block';
+    };
+    document.getElementById('openBtn').onclick = function () {
+        document.getElementById('sidebar').classList.remove('collapsed');
+        document.getElementById('openBtn').style.display = 'none';
+    };
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.onsubmit = function () { return confirm(form.getAttribute('data-confirm')); };
+    });
+</script>
+
+</body>
+</html>

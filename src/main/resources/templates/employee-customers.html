@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','customers')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Customers</h1>
+<div class="table-wrap">
+<table>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th></th></tr>
+    <tr th:each="c : ${customers}">
+        <td th:text="${c.firstName + ' ' + c.lastName}">Name</td>
+        <td th:text="${c.email}">email</td>
+        <td th:text="${c.phoneNumber}">phone</td>
+        <td><span class="badge" th:classappend="${c.status}" th:text="${c.status}">ACTIVE</span></td>
+        <td><a class="btn small" th:href="@{/employee/customers/{id}(id=${c.id})}">View</a></td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','reservations')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Welcome, <span th:text="${session.user.firstName}">Name</span></h1>
+<h2>Pending Reservations</h2>
+<p class="empty" th:if="${pending.isEmpty()}">No pending requests right now.</p>
+
+<div class="card" th:each="r : ${pending}">
+    <h2 th:text="'Request #' + ${r.reservationId} + ' - ' + ${r.vehicle.brand} + ' ' + ${r.vehicle.model}">Request</h2>
+    <p>📅 <span th:text="${r.startDate}">start</span> → <span th:text="${r.endDate}">end</span>
+       | 💲 <span th:text="${r.totalCost}">0</span></p>
+    <ul class="specs">
+        <li><span>Customer</span><strong th:text="${r.customer.firstName + ' ' + r.customer.lastName}">Name</strong></li>
+        <li><span>Customer rating</span><strong th:text="${r.customer.rating != null} ? ${r.customer.rating} + ' / 5' : 'Not rated'">Not rated</strong></li>
+        <li><span>Email / Phone</span><strong th:text="${r.customer.email + ' / ' + r.customer.phoneNumber}">info</strong></li>
+        <li><span>Driving license</span><strong th:text="${r.customer.drivingLicenseNumber}">123</strong></li>
+        <li><span>License expiry</span>
+            <strong th:text="${r.customer.licenseExpiryDate}"
+                    th:class="${r.customer.licenseExpiryDate.isBefore(today)} ? 'bad' : 'ok'">date</strong></li>
+        <li><span>Eligibility (21+ and valid license)</span>
+            <strong th:if="${r.customer.licenseExpiryDate.isBefore(today) or r.customer.dateOfBirth.plusYears(21).isAfter(today)}" class="bad">Not eligible</strong>
+            <strong th:unless="${r.customer.licenseExpiryDate.isBefore(today) or r.customer.dateOfBirth.plusYears(21).isAfter(today)}" class="ok">Eligible</strong></li>
+    </ul>
+    <!-- two small forms send APPROVED or REJECTED to the controller -->
+    <form class="inline" th:action="@{/employee/reservations/{id}/status(id=${r.reservationId})}" method="post">
+        <input type="hidden" name="status" value="APPROVED">
+        <button class="btn green" type="submit">Accept</button>
+    </form>
+    <form class="inline" th:action="@{/employee/reservations/{id}/status(id=${r.reservationId})}" method="post" data-confirm="Reject this reservation?">
+        <input type="hidden" name="status" value="REJECTED">
+        <button class="btn red" type="submit">Reject</button>
+    </form>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

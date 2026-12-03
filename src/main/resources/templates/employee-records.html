@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Reservations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','records')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>All Reservations</h1>
+<div class="tabs">
+    <a th:href="@{/employee/records(filter='ALL')}" th:classappend="${filter == 'ALL'} ? 'on'">All</a>
+    <a th:href="@{/employee/records(filter='PENDING')}" th:classappend="${filter == 'PENDING'} ? 'on'">Pending</a>
+    <a th:href="@{/employee/records(filter='ACTIVE')}" th:classappend="${filter == 'ACTIVE'} ? 'on'">Active</a>
+    <a th:href="@{/employee/records(filter='PAST')}" th:classappend="${filter == 'PAST'} ? 'on'">Past</a>
+</div>
+<p class="empty" th:if="${records.isEmpty()}">No reservations in this list.</p>
+<div class="table-wrap" th:if="${!records.isEmpty()}">
+<table>
+    <tr><th>#</th><th>Customer</th><th>Car</th><th>From</th><th>To</th><th>Cost</th><th>Status</th></tr>
+    <tr th:each="r : ${records}">
+        <td th:text="${r.reservationId}">1</td>
+        <td><a th:href="@{/employee/customers/{id}(id=${r.customer.id})}" th:text="${r.customer.firstName + ' ' + r.customer.lastName}">Customer</a></td>
+        <td th:text="${r.vehicle.brand + ' ' + r.vehicle.model}">Car</td>
+        <td th:text="${r.startDate}">start</td>
+        <td th:text="${r.endDate}">end</td>
+        <td>$<span th:text="${r.totalCost}">0</span></td>
+        <td><span class="badge" th:classappend="${r.status}" th:text="${r.status}">PENDING</span></td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

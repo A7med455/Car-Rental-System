@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Reservations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('customer','reservations')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>My Reservations</h1>
+<p class="empty" th:if="${reservations.isEmpty()}">No reservations found. Time to book a car!</p>
+
+<div class="table-wrap" th:if="${!reservations.isEmpty()}">
+<table>
+    <tr><th>#</th><th>Car</th><th>From</th><th>To</th><th>Cost</th><th>Branch</th><th>Status</th><th>Details</th></tr>
+    <tr th:each="r : ${reservations}">
+        <td th:text="${r.reservationId}">1</td>
+        <td th:text="${r.vehicle.brand + ' ' + r.vehicle.model}">Car</td>
+        <td th:text="${r.startDate}">2026-12-01</td>
+        <td th:text="${r.endDate}">2026-12-05</td>
+        <td>$<span th:text="${r.totalCost}">200</span></td>
+        <td th:text="${r.status == 'CONFIRMED' or r.status == 'CANCEL_REQUESTED'} ? ${r.branchLocation} : '-'">Branch</td>
+        <td><span class="badge" th:classappend="${r.status}" th:text="${r.status}">PENDING</span></td>
+        <td>
+            <!-- only APPROVED reservations can be paid -->
+            <small th:if="${r.status == 'APPROVED' and r.approvedAt != null}">Pay before <span th:text="${#temporals.format(r.approvedAt.plusHours(24), 'yyyy-MM-dd HH:mm')}">time</span><br></small>
+            <form class="inline" th:if="${r.status == 'APPROVED'}" th:action="@{/customer/reservations/{id}/pay(id=${r.reservationId})}" method="post">
+                <button class="btn green small" type="submit">Pay from wallet</button>
+            </form>
+            <!-- a confirmed reservation can be cancelled: the employee must approve the request -->
+            <form class="inline" th:if="${r.status == 'CONFIRMED'}" th:action="@{/customer/reservations/{id}/cancel(id=${r.reservationId})}" method="post" data-confirm="Request cancellation? A 20% fine applies to the unused days.">
+                <button class="btn red small" type="submit">Request cancellation</button>
+            </form>
+            <span th:if="${r.status == 'CANCEL_REQUESTED'}">Waiting for employee approval</span>
+            <span th:if="${r.status == 'CANCELLED'}">Fine: $<span th:text="${r.fine}">0</span> | Refund: $<span th:text="${r.refundAmount}">0</span></span>
+        </td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

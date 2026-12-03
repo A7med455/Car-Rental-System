@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar(${role},'profile')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>My Profile</h1>
+<div class="card narrow">
+    <!-- "action" is empty so the form posts back to the same URL (/customer/profile, /employee/profile or /admin/profile) -->
+    <form method="post">
+        <label>First Name</label>
+        <input name="firstName" th:value="${person.firstName}" required>
+        <label>Last Name</label>
+        <input name="lastName" th:value="${person.lastName}" required>
+        <label>Email (Cannot be changed)</label>
+        <input th:value="${person.email}" readonly>
+        <label>Phone Number</label>
+        <input name="phoneNumber" th:value="${person.phoneNumber}">
+        <button class="btn full" type="submit">Save Changes</button>
+    </form>
+</div>
+
+<div class="card narrow">
+    <h2>Change Password</h2>
+    <form th:action="@{'/' + ${role} + '/profile/password'}" method="post">
+        <label>Current Password</label><input type="password" name="currentPassword" required>
+        <label>New Password (at least 6 characters)</label><input type="password" name="newPassword" minlength="6" required>
+        <button class="btn full" type="submit">Change Password</button>
+    </form>
+</div>
+
+<div class="card narrow" th:if="${role == 'customer'}">
+    <h2>Driving License</h2>
+    <form th:action="@{/customer/profile/license}" method="post">
+        <label>License Number</label><input name="drivingLicenseNumber" th:value="${person.drivingLicenseNumber}" required>
+        <label>License Expiry Date</label><input type="date" name="licenseExpiryDate" th:value="${person.licenseExpiryDate}" required>
+        <button class="btn full" type="submit">Save License</button>
+    </form>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

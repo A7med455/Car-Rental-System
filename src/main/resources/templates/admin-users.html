@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('admin','users')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Manage Users</h1>
+<div class="card narrow">
+    <h2>Create New Employee</h2>
+    <form th:action="@{/admin/users/employee}" method="post">
+        <input name="firstName" placeholder="First Name" required>
+        <input name="lastName" placeholder="Last Name" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <input name="phoneNumber" placeholder="Phone Number">
+        <button class="btn full" type="submit">Create Employee</button>
+    </form>
+</div>
+
+<h2>Employees</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr>
+    <tr th:each="e : ${employees}">
+        <td th:text="${e.firstName + ' ' + e.lastName}">Name</td>
+        <td th:text="${e.email}">email</td>
+        <td><span class="badge" th:classappend="${e.status}" th:text="${e.status}">ACTIVE</span></td>
+        <td>
+            <a class="btn small" th:href="@{/admin/users/employee/{id}/edit(id=${e.id})}">Edit</a>
+            <form class="inline" th:if="${e.status == 'DEACTIVATED'}" th:action="@{/admin/users/employee/{id}/activate(id=${e.id})}" method="post">
+                <button class="btn green small" type="submit">Activate</button>
+            </form>
+            <form class="inline" th:if="${e.status == 'ACTIVE'}" th:action="@{/admin/users/employee/{id}/deactivate(id=${e.id})}" method="post" data-confirm="Deactivate this employee?">
+                <button class="btn red small" type="submit">Deactivate</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</div>
+
+<h2>Customers</h2>
+<div class="table-wrap">
+<table>
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Status</th><th></th></tr>
+    <tr th:each="c : ${customers}">
+        <td th:text="${c.firstName + ' ' + c.lastName}">Name</td>
+        <td th:text="${c.email}">email</td>
+        <td th:text="${c.phoneNumber}">phone</td>
+        <td th:text="${c.registrationDate != null} ? ${c.registrationDate} : '-'">date</td>
+        <td><span class="badge" th:classappend="${c.status}" th:text="${c.status}">ACTIVE</span></td>
+        <td>
+            <form class="inline" th:action="@{/admin/users/customer/{id}/status(id=${c.id})}" method="post">
+                <input type="hidden" name="status" th:value="${c.status == 'BLOCKED'} ? 'ACTIVE' : 'BLOCKED'">
+                <button class="btn small" th:classappend="${c.status == 'BLOCKED'} ? 'green' : 'red'" type="submit"
+                        th:text="${c.status == 'BLOCKED'} ? 'Unblock' : 'Block'">Block</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

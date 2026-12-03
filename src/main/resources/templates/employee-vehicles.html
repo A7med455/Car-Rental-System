@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Vehicles')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('employee','vehicles')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>Manage Vehicles</h1>
+
+<div class="card narrow">
+    <h2>Add New Vehicle</h2>
+    <!-- enctype multipart is needed to upload image files -->
+    <form th:action="@{/employee/vehicles/add}" method="post" enctype="multipart/form-data">
+        <input name="plateNumber" placeholder="Plate Number" required>
+        <div class="row">
+            <input name="brand" placeholder="Brand" required>
+            <input name="model" placeholder="Model" required>
+        </div>
+        <div class="row">
+            <input type="number" name="year" placeholder="Year" min="1990" max="2100" required>
+            <input name="type" placeholder="Type (Sedan, SUV...)" required>
+        </div>
+        <div class="row">
+            <input name="color" placeholder="Color" required>
+            <input type="number" name="seats" placeholder="Seats" min="1" required>
+        </div>
+        <input type="number" name="dailyRate" placeholder="Daily Rate ($)" min="1" step="0.01" required>
+        <label>Upload Images (select multiple):</label>
+        <input type="file" name="images" accept="image/*" multiple>
+        <button class="btn full" type="submit">Add Vehicle</button>
+    </form>
+</div>
+
+<h2>All Vehicles</h2>
+<p class="empty" th:if="${vehicles.isEmpty()}">No vehicles yet.</p>
+<div class="table-wrap" th:if="${!vehicles.isEmpty()}">
+<table>
+    <tr><th>Photo</th><th>Vehicle</th><th>Plate</th><th>Rate</th><th>Status</th><th>Photos</th><th></th></tr>
+    <tr th:each="v : ${vehicles}">
+        <td><img th:if="${v.imageUrls != null and !v.imageUrls.isEmpty()}" th:src="@{${v.imageUrls[0]}}" width="70" height="50" style="object-fit:cover;border-radius:6px" alt=""></td>
+        <td><strong th:text="${v.brand + ' ' + v.model}">Toyota Corolla</strong><br><small th:text="${v.year + ' | ' + v.type + ' | ' + v.color + ' | ' + v.seats + ' seats'}">info</small></td>
+        <td th:text="${v.plateNumber}">ABC-123</td>
+        <td>$<span th:text="${v.dailyRate}">50</span>/day</td>
+        <td><span class="badge" th:classappend="${v.status}" th:text="${v.status}">AVAILABLE</span></td>
+        <td th:text="${v.imageUrls == null} ? 0 : ${v.imageUrls.size()}">0</td>
+        <td>
+            <a class="btn small" th:href="@{/employee/vehicles/{id}/edit(id=${v.vehicleId})}">Edit</a>
+            <form class="inline" th:action="@{/employee/vehicles/{id}/delete(id=${v.vehicleId})}" method="post" data-confirm="Remove this vehicle?">
+                <button class="btn red small" type="submit">Remove</button>
+            </form>
+        </td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Wallet')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="layout">
+<aside th:replace="~{fragments/layout :: sidebar('customer','wallet')}"></aside>
+<main class="content">
+<div th:replace="~{fragments/layout :: flash}"></div>
+<h1>My Wallet</h1>
+<div class="balance">
+    <span>Available Balance</span>
+    <strong>$<span th:text="${#numbers.formatDecimal(customer.wallet.balance, 1, 2)}">0.00</span></strong>
+</div>
+
+<div class="card">
+    <h2>Top Up Balance</h2>
+    <p class="bad" th:if="${customer.savedCard == null}">Please save a card below before topping up.</p>
+    <p th:if="${customer.savedCard != null}">Card ending in <strong th:text="${customer.savedCard.last4Digits}">1234</strong></p>
+    <br>
+    <form class="row" th:action="@{/customer/wallet/topup}" method="post">
+        <input type="number" name="amount" min="1" step="0.01" placeholder="Amount ($)" required>
+        <button class="btn" type="submit" th:disabled="${customer.savedCard == null}" style="flex:0 0 140px;height:44px">Add Funds</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Add Payment Method</h2>
+    <form th:action="@{/customer/wallet/card}" method="post">
+        <input name="cardNumber" maxlength="16" placeholder="Card Number (16 digits)" required>
+        <div class="row">
+            <input name="expiryDate" placeholder="MM/YY" required>
+            <input name="cvv" maxlength="3" placeholder="CVV" required>
+        </div>
+        <button class="btn full" type="submit">Save Card</button>
+    </form>
+</div>
+
+<h2>Transactions</h2>
+<p class="empty" th:if="${customer.wallet.transactions == null or customer.wallet.transactions.isEmpty()}">No transactions yet.</p>
+<div class="table-wrap" th:if="${customer.wallet.transactions != null and !customer.wallet.transactions.isEmpty()}">
+<table>
+    <tr><th>Reference</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr>
+    <tr th:each="t : ${customer.wallet.transactions}">
+        <td th:text="${t.reference}">TXN-1</td>
+        <td th:text="${t.type}">TOP_UP</td>
+        <td>$<span th:text="${t.amount}">10</span></td>
+        <td th:text="${#temporals.format(t.date, 'yyyy-MM-dd HH:mm')}">date</td>
+        <td th:text="${t.status}">SUCCESS</td>
+        <td><a th:if="${t.status == 'SUCCESS'}" class="btn small" th:href="@{/customer/receipts/{id}(id=${t.transactionId})}">Receipt</a></td>
+    </tr>
+</table>
+</div>
+</main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
