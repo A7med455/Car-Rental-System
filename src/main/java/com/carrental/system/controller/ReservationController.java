@@ -54,4 +54,9 @@ public class ReservationController {
         if (response.startsWith("Error")) return ResponseEntity.badRequest().body(response);
         return ResponseEntity.ok(response);
     }
+    // Get all reservations (For Employee)
+    @GetMapping("/all")
+    public ResponseEntity<List<Reservation>> getAllReservations() {
+        return ResponseEntity.ok(reservationService.getAllReservations());
+    }
 }
