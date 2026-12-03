@@ -42,8 +42,11 @@ public class VehicleController {
     // DELETE: Remove a vehicle
     @DeleteMapping("/{id}")
     public ResponseEntity<String> removeVehicle(@PathVariable Long id) {
-        vehicleService.removeVehicle(id);
-        return ResponseEntity.ok("Vehicle removed successfully");
+        String response = vehicleService.removeVehicle(id);
+        if (response.startsWith("Error")) {
+            return ResponseEntity.badRequest().body(response);
+        }
+        return ResponseEntity.ok(response);
     }
 
     // POST: Upload Image
@@ -52,12 +55,9 @@ public class VehicleController {
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file) {
         try {
-            // 1. Save the file and get the URL
             String fileUrl = fileStorageService.saveFile(file);
-
-            // 2. Tell the Service to update the vehicle
-            vehicleService.updateVehicleImage(id, fileUrl);
-
+            // Tell the service to add this URL to the list
+            vehicleService.addImageToVehicle(id, fileUrl);
             return ResponseEntity.ok("Image uploaded successfully: " + fileUrl);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error uploading image: " + e.getMessage());
