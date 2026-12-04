@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
+    boolean existsByDrivingLicenseNumber(String drivingLicenseNumber);
+    boolean existsByDrivingLicenseNumberAndIdNot(String drivingLicenseNumber, Long id);
 }
