@@ -10,4 +10,5 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
     // We can add custom finders here later, like:
     Optional<Person> findByEmail(String email);
     Optional<Person> findByPhoneNumber(String phoneNumber);
+    boolean existsByNationalId(String nationalId);
 }
