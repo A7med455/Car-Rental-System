@@ -81,7 +81,7 @@ public class AuthController {
             ra.addFlashAttribute("msg", result + " Please log in.");
             return "redirect:/login";
         } catch (Exception e) {
-            model.addAttribute("error", "Error: " + e.getMessage());
+            model.addAttribute("error", "Error: Could not register. Please check that all fields are filled correctly.");
             return "register";
         }
     }
