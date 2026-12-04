@@ -6,6 +6,7 @@ import com.carrental.system.dto.RegisterRequest;
 import com.carrental.system.model.Customer;
 import com.carrental.system.model.Person;
 import com.carrental.system.model.Wallet;
+import com.carrental.system.repository.CustomerRepository;
 import com.carrental.system.repository.PersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +19,9 @@ public class AuthService {
 
     @Autowired
     private PersonRepository personRepository;
+
+    @Autowired
+    private CustomerRepository customerRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -36,6 +40,15 @@ public class AuthService {
         // National ID must be 14 digits (Egyptian national ID)
         if (request.getNationalId() == null || !request.getNationalId().matches("\\d{14}")) {
             return "Error: National ID must be exactly 14 digits.";
+        }
+
+        if (personRepository.existsByNationalId(request.getNationalId())) {
+            return "Error: This National ID is already registered.";
+        }
+
+        // The same driving license cannot be used by two accounts
+        if (customerRepository.existsByDrivingLicenseNumber(request.getDrivingLicenseNumber())) {
+            return "Error: This driving license is already registered to another account.";
         }
 
         // 2. Check Eligibility (FR 23) - Age >= 21
@@ -146,6 +159,9 @@ public class AuthService {
         }
         if (expiryDate.isBefore(LocalDate.now())) {
             return "Error: Your driving license is expired.";
+        }
+        if (customerRepository.existsByDrivingLicenseNumberAndIdNot(licenseNumber, id)) {
+            return "Error: This driving license is already registered to another account.";
         }
         customer.setDrivingLicenseNumber(licenseNumber);
         customer.setLicenseExpiryDate(expiryDate);
