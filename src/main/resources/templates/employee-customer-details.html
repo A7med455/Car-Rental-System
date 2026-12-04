@@ -27,7 +27,11 @@
     <h2>Rate this customer</h2>
     <form class="row" th:action="@{/employee/customers/{id}/rating(id=${customer.id})}" method="post">
         <select name="rating">
-            <option th:each="n : ${{1,2,3,4,5}}" th:value="${n}" th:text="${n} + ' / 5'" th:selected="${customer.rating != null and customer.rating == n}">5</option>
+            <option value="1" th:selected="${customer.rating != null and customer.rating.intValue() == 1}">1 / 5</option>
+            <option value="2" th:selected="${customer.rating != null and customer.rating.intValue() == 2}">2 / 5</option>
+            <option value="3" th:selected="${customer.rating != null and customer.rating.intValue() == 3}">3 / 5</option>
+            <option value="4" th:selected="${customer.rating != null and customer.rating.intValue() == 4}">4 / 5</option>
+            <option value="5" th:selected="${customer.rating != null and customer.rating.intValue() == 5}">5 / 5</option>
         </select>
         <button class="btn" type="submit" style="flex:0 0 120px;height:44px">Save</button>
     </form>

@@ -39,7 +39,9 @@
         <label>Daily Rate ($)</label><input type="number" name="dailyRate" step="0.01" th:value="${vehicle.dailyRate}" required>
         <label>Status</label>
         <select name="status">
-            <option th:each="s : ${{'AVAILABLE','MAINTENANCE','UNAVAILABLE'}}" th:value="${s}" th:text="${s}" th:selected="${s == vehicle.status}">AVAILABLE</option>
+            <option value="AVAILABLE" th:selected="${vehicle.status == 'AVAILABLE'}">AVAILABLE</option>
+            <option value="MAINTENANCE" th:selected="${vehicle.status == 'MAINTENANCE'}">MAINTENANCE</option>
+            <option value="UNAVAILABLE" th:selected="${vehicle.status == 'UNAVAILABLE'}">UNAVAILABLE</option>
         </select>
 
         <label>Add More Photos</label>
